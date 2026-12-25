@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview day trial</title>
+<meta name="claude:search" content="Trial of a live interview queue app for a two-day event with 8 rooms, 120 students and two-person mentor panels. Mentors tap to end an interview and call the next student, students see their place and alerts on a phone view, and leads watch all rooms and move students. Blocky pixel-game look with little houses for rooms. Also: queue manager, room board, interview scheduler.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#8cc8ff,#101a3c);--sky2:light-dark(#c4e4ff,#24305e);--onsky:light-dark(#10243a,#f2f5ff);--panel:#d0d0cc;--hi:#f6f6f2;--lo:#6d6d69;--slot:#b3b3ae;--ink:#1f1f1d;--dim:#4a4a46;--grass:#5fa03a;--grass2:#3f7a24;--dirt:#7a5334;--dirt2:#5d3d25;--red:#a82a1c;--gold:#ffd54a;--px:'Jersey 15','Courier New',monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--dirt2);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.px{font-family:var(--px);font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,6vw,56px)}h2{font-size:30px}h3{font-size:24px}button{font-size:21px!important}p{margin:0}
+svg{display:block;shape-rendering:crispEdges}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:linear-gradient(var(--sky),var(--sky2));color:var(--onsky);padding-top:22px}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+.top p{margin-top:4px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-bottom:16px}
+.ground{height:22px;background:linear-gradient(var(--grass) 0 8px,var(--grass2) 8px 12px,var(--dirt) 12px)}
+button,select,input,textarea{font-size:16px;color:var(--ink);border:3px solid #111;border-radius:0}
+button{min-height:44px;padding:7px 14px;background:#e6e6e1;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #8d8d88;cursor:pointer}
+button:hover{filter:brightness(1.07)}button:active{box-shadow:inset -3px -3px 0 #fff,inset 3px 3px 0 #8d8d88}
+button:disabled{opacity:.5;cursor:default}
+button.go{background:#3b7a20;color:#fff;box-shadow:inset 3px 3px 0 #7cc45a,inset -3px -3px 0 #22500f}
+button.bad{background:var(--red);color:#fff;box-shadow:inset 3px 3px 0 #dc6a5a,inset -3px -3px 0 #6d160c}
+button.big{width:100%;font-size:26px!important;min-height:62px}
+button[aria-pressed=true],button[aria-current=true]{background:var(--gold);box-shadow:inset 3px 3px 0 #fff3b8,inset -3px -3px 0 #b88c12}
+:focus-visible{outline:4px solid #1b4fff;outline-offset:2px}
+select,input,textarea{background:#fbfbf8;padding:9px 10px;min-height:44px;width:100%;font-family:inherit}
+textarea{min-height:76px;resize:vertical}label{display:block;font-weight:700}
+main{background:repeating-conic-gradient(var(--dirt) 0 25%,#734e30 0 50%) 0 0/32px 32px;padding-block:22px 40px;min-height:70vh}
+.panel{background:var(--panel);border:4px solid #111;box-shadow:inset 4px 4px 0 var(--hi),inset -4px -4px 0 var(--lo);padding:20px}
+.slot{background:var(--slot);box-shadow:inset 3px 3px 0 #77776f,inset -3px -3px 0 #eeeee8;padding:12px 14px}
+.stack{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.sp{justify-content:space-between}
+.dim{color:var(--dim)}.small{font-size:14px}
+[hidden]{display:none!important}
+.clock{background:#1c1c1a;color:#e9ffe0;padding:10px 14px;border:4px solid #111;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:18px}
+.clock b{font:32px/1 var(--px);margin-right:4px}.clock span{flex:1 1 180px;font-size:14px}
+#duo{display:grid;gap:18px;align-items:start}#duo.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#duo.one{max-width:620px;margin:auto}
+.now{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center}
+.now .t{font:44px/1 var(--px);text-align:right}.now .t small{display:block;font-size:17px}
+.now.long .t{color:var(--red)}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.pips{display:flex;gap:4px}.pips button{width:40px;padding:0}
+.phone{border:4px solid #111;background:#151513;padding:12px;box-shadow:inset 4px 4px 0 #55554f,inset -4px -4px 0 #000}
+.scr{padding:22px 18px;text-align:center;display:grid;gap:12px;justify-items:center;color:#fff;background:#2c5c8a}
+.scr h2{font-size:clamp(36px,5vw,48px)}
+.scr p{max-width:34ch}.scr button{width:100%}
+.scr.ready{background:var(--gold);color:#1f1f1d}.scr.called{background:#2f7a17}.scr.in{background:#4a3a78}.scr.done,.scr.feedback{background:#355c57}.scr.noshow{background:var(--red)}
+.scr.flash{animation:f .35s steps(2) 6}@keyframes f{50%{filter:invert(1)}}
+@media(prefers-reduced-motion:reduce){.scr.flash{animation:none}}
+.line{display:flex;gap:6px;justify-content:center;align-items:end;flex-wrap:wrap}.line span{display:grid;justify-items:center;font-size:13px;gap:2px}
+.me svg{outline:4px solid #fff}
+.pbody{background:var(--panel);padding:16px;display:grid;gap:12px}
+.town{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.house{font-size:15px!important;padding:0;text-align:left;background:var(--panel);display:grid;font-family:inherit;border-width:4px;align-content:start;line-height:1.35;box-shadow:none}
+.house .art{background:linear-gradient(var(--sky),var(--sky2));padding:12px 14% 0;border-bottom:10px solid var(--grass);position:relative}
+.house .no{position:absolute;left:6px;top:6px;background:#111;color:#fff;padding:3px 8px;font:22px/1.1 var(--px)}
+.house .inf{padding:12px;display:grid;gap:4px;font-weight:400;font-size:15px}
+.house .inf b{font:23px/1.05 var(--px)}
+.tag{display:inline-block;padding:2px 8px;font:18px/1.3 var(--px);background:#111;color:#fff;justify-self:start}
+.tag.in{background:#4a3a78}.tag.feedback,.tag.done{background:#355c57}.tag.called{background:#2f7a17}.tag.ready{background:var(--gold);color:#111}.tag.noshow,.tag.long{background:var(--red)}
+.bar{height:12px;background:#77776f;border:2px solid #111}.bar i{display:block;height:100%;background:#5fc22e}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stu{display:grid;grid-template-columns:34px minmax(0,1.2fr) minmax(0,1fr) 132px;gap:10px;align-items:center;width:100%;text-align:left;font:16px/1.3 'Atkinson Hyperlegible',sans-serif;font-size:16px!important;padding:8px 10px}
+.find{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+dialog{border:0;padding:0;background:none;width:min(620px,calc(100vw - 24px));color:var(--ink)}dialog::backdrop{background:#000a}
+.q{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center}
+footer{color:#fff;padding:20px 0 34px;font-size:15px}footer p{max-width:75ch}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111;color:#fff;border:3px solid #fff;padding:10px 16px;z-index:9;max-width:92vw}
+@media(max-width:1000px){.town{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}.cols>.stack:not(.panel){order:-1}}
+@media(max-width:640px){#duo.two{grid-template-columns:minmax(0,1fr)}.panel{padding:16px 14px}.town{gap:10px}.house .inf{padding:9px;font-size:14px}.stu{grid-template-columns:34px minmax(0,1fr) auto}.stu .wh{grid-column:2/4}.find{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.find :first-child{grid-column:1/3}.now{grid-template-columns:54px minmax(0,1fr) auto;gap:10px}.pips button{width:36px}}
+</style></head><body>
+<header><div class="wrap"><div class="top"><div><h1>Interview day</h1><p>8 rooms, 120 students, 2 days. One tap moves the queue.</p></div></div>
+<nav id="nav" aria-label="Views"></nav></div><div class="ground"></div></header>
+<main><div class="wrap">
+<div class="clock"><b id="time"></b><button id="play" data-a="play"></button><button data-a="skip">+10 min</button><button data-a="day" id="daybtn"></button><button data-a="undo" id="undo">Undo</button><button data-a="reset" id="reset">Start again</button><span id="mode"></span></div>
+<div id="duo"><section class="panel stack" id="mentor"><div id="mHead"></div><div id="mNow"></div><div id="mForm"></div><div id="mNext"></div></section>
+<section id="student"><div id="sPick"></div><div class="phone"><div id="sScr"></div><div class="pbody" id="sBody"></div></div></section></div>
+<section id="lead" class="stack"><div class="town" id="town"></div><div class="cols"><div class="panel stack"><div class="row sp"><h2>Students</h2><button data-a="copy">Copy results for Google Sheets</button></div>
+<div class="find"><input id="fq" type="search" placeholder="Search name or number" aria-label="Search students"><select id="fr" aria-label="Room"></select><select id="fs" aria-label="Status"></select></div><ul id="list"></ul></div>
+<div class="stack"><div class="panel stack"><h2>Needs a lead</h2><ul id="warn"></ul></div><div class="panel stack"><h2>Alerts sent</h2><ul id="alerts"></ul></div></div></div></section>
+</div></main>
+<footer><div class="wrap"><p>This is a trial with made-up names. No real emails or messages are sent. The clock is a pretend event clock, so you can run a whole day in minutes.</p></div></footer>
+<dialog id="dlg"><div class="panel stack" id="dlgIn"></div></dialog><div id="msg" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`)
+const put=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h;return true}}
+const fmt=m=>{m=Math.floor(m);const h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'am':'pm'}`}
+const OPEN=540,LUNCH=780,BACK=840,CLOSE=1080,V0=652,LEN=45,FB=10,LONG=60
+// ---------- made-up people
+const F='Tara Kabir Ishaan Meher Rohit Anvi Dev Zoya Arnav Kiara Yash Pihu Neel Sana Veer Ira Aryan Myra Kunal Riya Samar Diya Parth Nisha Om Leela Jai Avni Tejas Mira Ayaan Isha Rudra Naina Vihaan Sara Harsh Pooja Aman Gauri'.split(' ')
+const G='Bose Mehta Kapoor Joshi Sethi Rao Malhotra Desai Khanna Iyer Chawla Sinha Bhatt Saxena Gill Dutta Kulkarni Verma Thakur Sen Ahuja Reddy Naik'.split(' ')
+const MF='Farah Nikhil Swati Gautam Lata Omkar Prerna Rajat Shalini Tushar Uma Vikram Yamini Zubin Anita Bharat Chetna Dhruv Esha Firoz Geeta Hemant Indu Jatin Kavya Lalit Mona Naveen Ojas Pallavi Rakesh Seema'.split(' ')
+const MENTORS=MF.map((f,i)=>f+' '+G[(i*5+2)%23])
+const hash=n=>{let x=Math.imul(n+11,2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return (x>>>0)/4294967296}
+const FBK=[['Clear, structured answers and good eye contact.','Give one real example for every claim.'],['Knows the academics well and stays calm.','Keep answers under two minutes.'],['Honest about gaps and quick to think.','Prepare a sharper answer to "Why MBA?"'],['Good current affairs and a friendly manner.','Slow down and pause before replying.']]
+const mkFb=n=>({c:3+Math.floor(hash(n)*3),k:2+Math.floor(hash(n+500)*4),f:3+Math.floor(hash(n+900)*3),good:FBK[n%4][0],better:FBK[n%4][1],out:['Ready','Nearly ready','Needs practice'][Math.floor(hash(n+70)*2.6)]})
+const base={},ids=[]
+const dur=s=>s.day===1&&s.r===3&&s.o<2?[62,48][s.o]:s.day===1&&s.r===7&&s.o<2?[35,75][s.o]:Math.round(12+hash(s.i)*50)
+const fbt=s=>s.r===3?8:6+Math.round(hash(s.i+300)*7)
+for(let i=0;i<120;i++){const d=i<60?1:2,k=i%60,id='s'+String(i+1).padStart(3,'0');ids.push(id)
+ base[id]={id,i,no:i+1,n:F[i%40]+' '+G[(i*7+Math.floor(i/40)*3)%23],day:d,r:k%8+1,o:Math.floor(k/8),st:'wait'}}
+for(let r=1;r<=8;r++){let t=OPEN+[0,3,1,2,5,4,2,0,3][r];for(const s of ids.map(i=>base[i]).filter(s=>s.day===1&&s.r===r)){
+ if(t>V0)break
+ if(r===5&&s.o===1){Object.assign(s,{st:'noshow',tReady:t-8,tCalled:t-2,tNo:t+5});t+=7;continue}
+ s.tReady=Math.max(OPEN-10,t-9);s.tCalled=t-2;s.tStart=t;s.st='in'
+ if(t+dur(s)>V0)break
+ s.tOver=t+dur(s);s.st='feedback';const n=s.tOver+fbt(s)
+ if(n>V0){const nx=ids.map(i=>base[i]).find(x=>x.day===1&&x.r===r&&x.o===s.o+1);if(nx){nx.st='ready';nx.tReady=s.tOver}break}
+ s.tDone=n;s.st='done';s.fb=mkFb(s.i);if(s.i%3===0)s.sfb={stars:4+s.i%2,text:'The questions felt close to a real panel.'};t=n+2}}
+// ---------- shared state: only changes are stored, over the made-up base
+let solo=false,ov={},rooms={},clk={v:V0,t:0,sp:0,day:1},db=null,runner=false,hist=[]
+const busy={},LS='interview-day-trial-1'
+const ui={view:'both',room:3,sid:'s019',q:'',fr:'',fs:'',draft:{},sdraft:{},sound:false}
+try{Object.assign(ui,JSON.parse(localStorage.getItem(LS+'-ui')||'{}'))}catch{}
+const keepUi=()=>{try{localStorage.setItem(LS+'-ui',JSON.stringify(ui))}catch{}}
+const S=id=>({...base[id],...ov[id]})
+const now=()=>Math.min(1200,clk.v+(clk.sp?Math.max(0,Date.now()-clk.t)/1000*clk.sp:0))
+const saveLocal=()=>{if(!db)try{localStorage.setItem(LS,JSON.stringify({ov,rooms,clk}))}catch{}}
+const chain={}
+const push=(path,val)=>{if(!db)return saveLocal();const d=db;busy[path]=(busy[path]||0)+1
+ chain[path]=(chain[path]||Promise.resolve()).then(()=>solo?0:val?d.doc(path).set(val):d.doc(path).delete()).catch(()=>{if(solo)return;solo=true;db=null;saveLocal();say('You can try everything, but your taps stay on this device. Reload to reconnect.');draw()}).finally(()=>{busy[path]--})}
+let grp=null
+const patch=(id,p)=>{if(grp&&!grp.some(x=>x[0]===id))grp.push([id,ov[id]]);ov[id]={...ov[id],...p};push('queue/'+id,ov[id])}
+const act=f=>{grp=[];f();if(grp.length)hist.push(grp);if(hist.length>40)hist.shift();grp=null}
+const setClk=c=>{clk={...clk,...c};push('meta/clock',clk)}
+const panel=r=>rooms['r'+r]?.p||[MENTORS[r*2-2],MENTORS[r*2-1]]
+// ---------- queue rules
+const RANK={in:0,feedback:0,called:1,ready:2,wait:3}
+const all=()=>ids.map(S)
+const inRoom=(r,L=all())=>L.filter(s=>s.day===clk.day&&s.r===r).sort((a,b)=>a.o-b.o)
+const cur=(r,L)=>inRoom(r,L).find(s=>s.st==='in'||s.st==='feedback')
+const line=(r,L)=>inRoom(r,L).filter(s=>RANK[s.st]>0).sort((a,b)=>RANK[a.st]-RANK[b.st]||a.o-b.o)
+const lunch=t=>t>=LUNCH-15&&t<BACK-10,noCall=t=>t>=LUNCH-15&&t<BACK-2
+const T=()=>Math.floor(now())
+const alertNext=r=>{const n=line(r)[0];if(n&&n.st==='wait')patch(n.id,{st:'ready',tReady:T(),out:null})}
+const over=r=>{const c=cur(r);if(c?.st!=='in')return;patch(c.id,{st:'feedback',tOver:T()});if(!lunch(T()))alertNext(r)}
+const call=r=>{const n=line(r)[0];if(!n||cur(r)||n.st==='called')return;patch(n.id,{st:'called',tCalled:T(),tReady:n.tReady??T()})}
+const finish=(r,fb)=>{const c=cur(r);if(c?.st!=='feedback')return;patch(c.id,{st:'done',tDone:T(),...(fb?{fb}:{})});if(!noCall(T()))call(r)}
+const start=r=>{const n=line(r)[0];if(n?.st==='called'&&!cur(r))patch(n.id,{st:'in',tStart:T()})}
+const noshow=r=>{const n=line(r)[0];if(!n||n.st==='wait')return;patch(n.id,{st:'noshow',tNo:T()});if(!lunch(T()))alertNext(r)}
+const toEnd=(id,r)=>{const m=Math.max(-1,...inRoom(r).filter(x=>x.id!==id).map(x=>x.o));patch(id,{r,o:m+1,st:'wait',tReady:null,tCalled:null,tNo:null,out:null})}
+const shift=(id,d)=>{const s=S(id),q=inRoom(s.r).filter(x=>x.st==='wait'),i=q.findIndex(x=>x.id===id),b=q[i+d];if(i<0||!b)return;patch(id,{o:b.o});patch(b.id,{o:s.o})}
+const plan=(r,L)=>{const m={},c=cur(r,L);let t=now();if(c?.st==='in')t=Math.max(t+5,c.tStart+LEN)+FB;else if(c)t=Math.max(t+2,c.tOver+FB)
+ for(const s of line(r,L)){if(t>=LUNCH-15&&t<BACK)t=BACK;m[s.id]=t;t+=LEN+FB}
+ m.end=t;return m}
+// ---------- other rooms play themselves while the clock runs on this device
+const auto=()=>{if(!clk.sp||!runner)return;const t=T();if(t>=1200){setClk({v:1200,sp:0});runner=false;return}
+ const mine=ui.view==='both'||ui.view==='mentor'?ui.room:0
+ for(let r=1;r<=8;r++){if(r===mine)continue;const c=cur(r),n=line(r)[0]
+  if(c?.st==='in'){if(t-c.tStart>=dur(c))over(r)}
+  else if(c){if(t-c.tOver>=fbt(c))finish(r,mkFb(c.i))}
+  else if(n?.st==='called'){if(t-n.tCalled>=2)hash(n.i+40)<.04?noshow(r):start(r)}
+  else if(n&&!lunch(t)&&t<1170)n.st==='wait'?alertNext(r):noCall(t)||call(r)}}
+// ---------- pixel art
+const pix=(rows,pal)=>{const w=rows[0].length;let o='';rows.forEach((l,y)=>{for(let x=0;x<w;){const c=l[x];let e=x;while(l[e]===c&&e<w)e++;if(pal[c])o+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${pal[c]}"/>`;x=e}});return `<svg viewBox="0 0 ${w} ${rows.length}" width="100%" aria-hidden="true">${o}</svg>`}
+const FACE=['HHHHHHHH','HHHHHHHH','HSSSSSSH','SSSSSSSS','SWESSEWS','SSSNNSSS','SSMMMMSS','SSSSSSSS']
+const face=(i,sz)=>`<div style="width:${sz}px">${pix(FACE,{H:['#2a1a10','#1a1a22','#5b3417','#7a2f1a'][Math.floor(hash(i+7)*4)],S:['#c68a5b','#a96c42','#e0ac7c','#8a5534'][Math.floor(hash(i+77)*4)],W:'#fff',E:'#33408a',N:'#8a5534',M:'#6b2f22'})}</div>`
+const house=(st,r)=>pix(['......RRRR......','....RRRRRRRR....','..RRRRRRRRRRRR..','RRRRRRRRRRRRRRRR','.WWWWWWWWWWWWWW.','.WGGWWWWWWWGGWW.','.WGGWWDDDWWGGWW.','.WWWWWDDDWWWWWW.','.SSSSSDDDSSSSSS.'],{R:['#8a3b2a','#4d4d55','#2f5f8a','#6a4a86'][r%4],W:r%2?'#b8945f':'#cbb07a',S:'#7d7d78',G:st==='in'||st==='feedback'?'#ffe14d':'#3a4a5c',D:st==='called'||st==='open'?'#1a120b':'#5a3818'})
+// ---------- words
+const LBL={wait:'Waiting',ready:'Told to get ready',called:'Called in',in:'Interview on',feedback:'Feedback time',done:'Done',noshow:'No-show'}
+const tag=s=>`<span class="tag ${s.st}">${LBL[s.st]}</span>`
+const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`
+let mt;const say=t=>{const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,4000)}
+const opts=(L,v)=>L.map(([a,b])=>`<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`).join('')
+const ROOMS=[1,2,3,4,5,6,7,8].map(r=>[r,'Room '+r])
+// ---------- mentor
+const CRIT=[['c','Communication'],['k','Content and clarity'],['f','Confidence']]
+let formFor=''
+function mentor(L){const r=ui.room,c=cur(r,L),q=line(r,L),n=q[0],t=now(),p=plan(r,L),R=inRoom(r,L),dn=R.filter(s=>s.st==='done').length
+ put($('mHead'),`<div class="row sp"><h2>Mentor, Room ${r}</h2><div style="width:130px"><select id="pickRoom" aria-label="Room">${opts(ROOMS,r)}</select></div></div><p class="dim">${panel(r).map(esc).join(' and ')} share this screen. ${dn} of ${R.length} done today.</p>`)
+ let h=''
+ if(c?.st==='in'){const m=Math.floor(t-c.tStart),lg=m>=LEN;h=`<div class="slot now ${lg?'long':''}">${face(c.i,54)}<div><h3>${esc(c.n)}</h3><p>Started ${fmt(c.tStart)}${m>=LONG?'. Over an hour, please wrap up':lg?`. Past ${LEN} minutes`:''}</p></div><div class="t">${m}<small>min</small></div></div><div style="margin-top:12px">${btn('over','Interview over, alert next student','go big')}</div>${n?.st==='wait'?`<div style="margin-top:8px">${btn('alert','Alert next student early','','style="width:100%"')}</div>`:''}`}
+ else if(c)h=`<div class="slot now">${face(c.i,54)}<div><h3>Feedback for ${esc(c.n)}</h3><p>${n?n.st==='ready'?`${esc(n.n)} has been told to wait outside${n.out?' and is there now':''}.`:lunch(t)?'Next student comes after lunch.':'Next student not alerted yet.':'Last student of the day.'}</p></div><div class="t">${Math.floor(t-c.tOver)}<small>min</small></div></div>`
+ else if(n?.st==='called')h=`<div class="slot now">${face(n.i,54)}<div><h3>${esc(n.n)}</h3><p>Called at ${fmt(n.tCalled)}${n.out?', waiting outside':''}</p></div><div class="t">${Math.floor(t-n.tCalled)}<small>min</small></div></div><div class="stack" style="margin-top:12px">${btn('start','Start interview','go big')}${btn('noshow','Did not turn up','bad')}</div>`
+ else if(n)h=`<div class="slot"><h3>${lunch(t)?'Lunch, back at 2:00 pm':'Room is free'}</h3><p>Next is ${esc(n.n)}, student ${n.no}.</p></div><div class="stack" style="margin-top:12px">${btn('call','Call '+esc(n.n)+' in','go big')}${n.st==='wait'?btn('alert','Only tell them to get ready'):btn('noshow','Did not turn up','bad')}</div>`
+ else h=`<div class="slot"><h3>All done for day ${clk.day}</h3><p>Nobody is left in this room's queue.</p></div>`
+ put($('mNow'),h)
+ const pend=c?.st==='feedback'?c:null,late=R.filter(s=>s.st==='done'&&!s.fb),tgt=pend||(!c&&late.find(s=>s.id===ui.lateId))||null
+ const key=tgt?tgt.id+tgt.st:'';if(key!==formFor){formFor=key;$('mForm')._h=null}
+ if(tgt){const d=ui.draft[tgt.id]||{}
+  if(put($('mForm'),`<div class="stack">${tgt.st==='done'?`<h3>Feedback for ${esc(tgt.n)}</h3>`:''}${CRIT.map(([k,l])=>`<div class="score"><span>${l}</span><div class="pips" role="group" aria-label="${l}">${[1,2,3,4,5].map(x=>`<button data-a="score" data-k="${k}" data-x="${x}" data-id="${tgt.id}">${x}</button>`).join('')}</div></div>`).join('')}
+  <label>What went well<textarea id="fGood" data-d="good" data-id="${tgt.id}"></textarea></label><label>What to improve<textarea id="fBetter" data-d="better" data-id="${tgt.id}"></textarea></label>
+  <label>Result<select id="fOut" data-d="out" data-id="${tgt.id}">${opts([['','Choose one'],['Ready','Ready'],['Nearly ready','Nearly ready'],['Needs practice','Needs practice']],'')}</select></label>
+  ${btn('save',tgt.st==='done'?'Save feedback':'Save and call next student','go big',`data-id="${tgt.id}"`)}${tgt.st==='done'?'':btn('later','Write it later, call next now')}</div>`)){$('fGood').value=d.good||'';$('fBetter').value=d.better||'';$('fOut').value=d.out||''}
+  document.querySelectorAll('#mForm .pips button').forEach(b=>b.setAttribute('aria-pressed',String((ui.draft[tgt.id]||{})[b.dataset.k]==b.dataset.x)))
+ }else put($('mForm'),'')
+ put($('mNext'),(late.length?`<div class="slot"><h3>Feedback still to write</h3><div class="row" style="margin-top:8px">${late.map(s=>btn('late',esc(s.n),'',`data-id="${s.id}" ${c?'disabled title="Free once this interview is finished"':''}`)).join('')}</div></div>`:'')+`<h3 style="margin:10px 0 8px">Up next</h3><ul>${q.slice(0,4).map(s=>`<li class="slot q">${face(s.i,30)}<span><b>${esc(s.n)}</b> <span class="small">about ${fmt(p[s.id])}</span></span>${tag(s)}</li>`).join('')||'<li class="slot">The queue is empty.</li>'}</ul>`)}
+// ---------- student
+let last={},sndCtx=null
+const beep=()=>{if(!ui.sound||!sndCtx)return;[660,880,1175].forEach((f,i)=>{const o=sndCtx.createOscillator(),g=sndCtx.createGain(),t=sndCtx.currentTime+i*.16;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(sndCtx.destination);o.start(t);o.stop(t+.16)})}
+const focus=(r,L)=>{const n=line(r,L)[0],c=cur(r,L);return (n&&n.st!=='wait'?n:c||n||inRoom(r,L).slice(-1)[0]).id}
+let sFor=''
+function student(L){const two=ui.view==='both',id=two?focus(ui.room,L):ui.sid,s=S(id),today=s.day===clk.day,q=today?line(s.r,L):[],k=q.findIndex(x=>x.id===id),p=today?plan(s.r,L):{},c=today&&cur(s.r,L)
+ put($('sPick'),two?`<h2 style="color:#fff;margin-bottom:12px">${esc(s.n)}'s phone</h2>`:`<label style="color:#fff;margin-bottom:12px">See the phone of<select id="pickStu">${opts(L.map(x=>[x.id,`${x.no}. ${x.n}, day ${x.day}, room ${x.r}`]),id)}</select></label>`)
+ const ahead=k+(c?1:0)
+ const M={wait:today?[k===0&&!c?'You are next':`${ahead} ahead of you`,`Room ${s.r}, about ${fmt(p[id]||0)}. The time moves with the queue, so keep this page open.`]:[`Your day is day ${s.day}`,`Room ${s.r}, number ${s.o+1} in the queue.`],
+ ready:[`Wait outside Room ${s.r}`,'Come now. The panel is finishing with the student before you.'],called:['Go in now',`Room ${s.r} is ready for you.`],in:['Good luck','Your interview is on. Put your phone away.'],feedback:['You are done','The panel is writing your feedback.'],done:['You are done',s.fb?'Your feedback is below.':'Your feedback will appear here soon.'],noshow:['You missed your call','Find a lead now. They can put you back in the queue.']}[s.st]
+ const key=id+s.st,ch=last.id===id&&last.st!==s.st||(two&&last.id&&last.id!==id&&s.st==='ready'),ring=ch&&(s.st==='ready'||s.st==='called')
+ const ln=s.st==='wait'&&today&&k>=0?`<div class="line">${c?`<span>${face(c.i,34)}in room</span>`:''}${q.slice(0,k+1).slice(-5).map(x=>`<span class="${x.id===id?'me':''}">${face(x.i,x.id===id?52:34)}${x.id===id?'you':'no. '+x.no}</span>`).join('')}</div>`:`<div style="width:min(210px,70%)">${house(s.st==='ready'?'in':s.st,s.r)}</div>`
+ if(put($('sScr'),`<div class="scr ${s.st} ${ring?'flash':''}">${ln}<h2>${M[0]}</h2><p>${M[1]}</p>${s.st==='ready'||s.st==='called'?s.out?'<p><b>The panel knows you are outside.</b></p>':btn('here','I am outside the room','',`data-id="${id}"`):''}</div>`)&&ring)beep()
+ last={id,st:s.st}
+ const showRate=s.st==='done'||s.st==='feedback',bk=key+(s.fb?1:0)+(s.sfb?1:0)+(ui.sound?1:0)
+ if(bk!==sFor){sFor=bk;$('sBody')._h=null}
+ if(put($('sBody'),`<p><b>${esc(s.n)}</b>, student ${s.no}<br><span class="dim">Day ${s.day}, Room ${s.r}, with ${panel(s.r).map(esc).join(' and ')}</span></p>${s.fb&&s.st==='done'?fbView(s.fb):''}${showRate?s.sfb?`<div class="slot"><h3>Your feedback on the interview</h3><p>${esc(s.sfb.stars)} out of 5${s.sfb.text?'. '+esc(s.sfb.text):''}</p></div>`:`<div class="stack"><h3>How was your interview?</h3><div class="pips" role="group" aria-label="Rating out of 5">${[1,2,3,4,5].map(x=>`<button data-a="star" data-x="${x}" data-id="${id}">${x}</button>`).join('')}</div><textarea id="sText" data-id="${id}" aria-label="Comment" placeholder="Anything to add?"></textarea>${btn('srate','Send feedback','go',`data-id="${id}"`)}</div>`:''}${ui.sound?'<p class="small dim">Alert sound is on for this device.</p>':btn('sound','Turn on alert sound')}`)&&$('sText'))$('sText').value=ui.sdraft[id]?.text||''
+ document.querySelectorAll('#sBody .pips button').forEach(b=>b.setAttribute('aria-pressed',String(ui.sdraft[id]?.stars==b.dataset.x)))}
+const fbView=f=>`<div class="slot stack" style="gap:6px"><h3>Panel feedback: ${esc(f.out)}</h3><p>${CRIT.map(([k,l])=>`${l} ${esc(f[k])}/5`).join(', ')}</p><p><b>Went well:</b> ${esc(f.good)||'Not filled in'}</p><p><b>To improve:</b> ${esc(f.better)||'Not filled in'}</p></div>`
+// ---------- lead
+function lead(L){const t=now(),P={},W=[]
+ put($('town'),ROOMS.map(([r])=>{const c=cur(r,L),q=line(r,L),n=q[0],R=inRoom(r,L),d=R.filter(s=>s.st==='done'||s.st==='noshow').length,p=P[r]=plan(r,L),m=c?.st==='in'?Math.floor(t-c.tStart):0
+  const st=c?c.st:n?.st==='called'?'called':'idle',who=c||(n?.st==='called'?n:null)
+  if(m>=LONG)W.push([`Room ${r} has been going for ${m} minutes`,btn('room','Open','',`data-r="${r}"`)])
+  return `<button class="house" data-a="room" data-r="${r}"><span class="art"><span class="no">${r}</span>${house(st,r)}</span><span class="inf"><span class="tag ${m>=LONG?'long':who?who.st:''}">${c?.st==='in'?m+' min':who?LBL[who.st]:n?lunch(t)?'Lunch':'Free':'Finished'}</span><b>${who?esc(who.n):'No one inside'}</b><span>${n&&n!==who?'Next: '+esc(n.n):n?'Next one after this':'No one waiting'}</span><span class="bar"><i style="width:${R.length?d/R.length*100:0}%"></i></span><span>${d} of ${R.length} done${q.length||c?', ends about '+fmt(p.end):''}</span></span></button>`}).join(''))
+ const D=L.filter(s=>s.day===clk.day)
+ for(const s of D){if(s.st==='noshow')W.push([`${s.n} missed the call for Room ${s.r}`,btn('back','Put back','',`data-id="${s.id}"`)])
+  if(s.st==='ready'&&!s.out&&t-s.tReady>=10)W.push([`${s.n} was told to get ready ${Math.floor(t-s.tReady)} min ago and has not replied`,btn('stu','Open','',`data-id="${s.id}"`)])
+  if(s.st==='done'&&!s.fb&&t-s.tDone>=15)W.push([`Feedback missing for ${s.n}, Room ${s.r}`,btn('room','Open','',`data-r="${s.r}"`)])}
+ const ends=ROOMS.map(([r])=>[r,P[r].end]).sort((a,b)=>b[1]-a[1]),[lr,le]=ends[0],[er,ee]=ends[7],mv=line(lr,L).filter(s=>s.st==='wait').pop()
+ if(le>CLOSE&&mv&&ee+LEN+FB<le)W.push([`Room ${lr} may run to ${fmt(le)}. Room ${er} is free from about ${fmt(ee)}`,btn('move',`Move ${esc(mv.n)} to Room ${er}`,'',`data-id="${mv.id}" data-r="${er}"`)])
+ put($('warn'),W.map(([a,b])=>`<li class="slot row sp"><span style="flex:1 1 160px">${esc(a)}</span>${b}</li>`).join('')||'<li class="slot">All rooms are fine.</li>')
+ const A=[];for(const s of D){if(s.tReady!=null)A.push([s.tReady,s,`Wait outside Room ${s.r}`]);if(s.tCalled!=null)A.push([s.tCalled,s,`Go in to Room ${s.r}`])}
+ put($('alerts'),A.sort((a,b)=>b[0]-a[0]).slice(0,7).map(([a,s,x])=>`<li class="slot"><b>${fmt(a)}</b> ${esc(s.n)}<br><span class="small">${x}</span></li>`).join('')||'<li class="slot">No alerts yet today.</li>')
+ put($('fr'),opts([['','All rooms'],...ROOMS],ui.fr));put($('fs'),opts([['','Any status'],...Object.entries(LBL)],ui.fs))
+ const f=ui.q.trim().toLowerCase(),X=L.filter(s=>(f?true:s.day===clk.day)&&(!ui.fr||s.r==ui.fr)&&(!ui.fs||s.st===ui.fs)&&(!f||s.n.toLowerCase().includes(f)||String(s.no)===f)).sort((a,b)=>a.day-b.day||a.r-b.r||a.o-b.o)
+ put($('list'),X.map(s=>`<li><button class="stu" data-a="stu" data-id="${s.id}">${face(s.i,30)}<span><b>${esc(s.n)}</b> <span class="small">no. ${s.no}</span></span><span class="wh small">${s.day!==clk.day?'Day '+s.day+', ':''}Room ${s.r}${P[s.r]?.[s.id]?', about '+fmt(P[s.r][s.id]):s.fb?', '+esc(s.fb.out):''}</span>${tag(s)}</button></li>`).join('')||'<li class="slot">No student matches. Clear the search or filters.</li>')}
+let dl=null
+function dialog(L){if(!dl)return;if(dl.r){const r=dl.r,q=inRoom(r,L),w=q.filter(s=>s.st==='wait'),used=ROOMS.filter(([x])=>x!==r).flatMap(([x])=>panel(x))
+ put($('dlgIn'),`<div class="row sp"><h2>Room ${r}</h2>${btn('close','Close')}</div><div class="row">${[0,1].map(i=>`<label style="flex:1 1 200px">Mentor ${i+1}<select data-p="${i}" data-r="${r}" id="pan${i}">${opts(MENTORS.map(m=>[m,m+(used.includes(m)?' (swap)':'')]),panel(r)[i])}</select></label>`).join('')}</div><h3>Queue for day ${clk.day}</h3><ul>${q.map(s=>`<li class="slot q">${face(s.i,30)}<span><b>${esc(s.n)}</b><br>${tag(s)}</span><span class="row">${s.st==='wait'?btn('up','Up','',`data-id="${s.id}" aria-label="Move ${esc(s.n)} up" ${w[0]?.id===s.id?'disabled':''}`)+btn('dn','Down','',`data-id="${s.id}" aria-label="Move ${esc(s.n)} down" ${w[w.length-1]?.id===s.id?'disabled':''}`):btn('stu','Open','',`data-id="${s.id}"`)}</span></li>`).join('')}</ul>${btn('gomentor','See this room as its mentor','',`data-r="${r}"`)}`)}
+ else{const s=S(dl.id),can=s.st==='wait'||s.st==='ready'||s.st==='noshow'
+ if(put($('dlgIn'),`<div class="row sp"><h2>${esc(s.n)}</h2>${btn('close','Close')}</div><p>Student ${s.no}, day ${s.day}, Room ${s.r} with ${panel(s.r).map(esc).join(' and ')}</p><div>${tag(s)}</div>${can?`<label>Room<select id="mvRoom" data-id="${s.id}">${opts(ROOMS,s.r)}</select></label><p class="small dim">Changing the room puts the student at the end of that queue.</p>${s.st==='noshow'?btn('back','Put back in the queue','go',`data-id="${s.id}"`):''}`:''}${s.fb?fbView(s.fb):''}${s.sfb?`<div class="slot"><h3>From the student</h3><p>${esc(s.sfb.stars)} out of 5${s.sfb.text?'. '+esc(s.sfb.text):''}</p></div>`:''}<label>Lead's note, only leads see it<textarea id="lnote"></textarea></label>${btn('note','Save note','go',`data-id="${s.id}"`)}${btn('gostu','See this student\'s phone','',`data-id="${s.id}"`)}`))$('lnote').value=s.note||''}}
+const open=o=>{dl=o;$('dlgIn')._h=null;dialog(all());if(!$('dlg').open)$('dlg').showModal()}
+// ---------- draw
+const VIEWS=[['both','Mentor and student'],['mentor','Mentor'],['student','Student'],['lead','Lead']]
+function draw(){const v=ui.view,L=all(),t=now()
+ put($('nav'),VIEWS.map(([k,l])=>`<button data-a="view" data-v="${k}" aria-current="${k===v}">${l}</button>`).join(''))
+ $('time').textContent=`Day ${clk.day}, ${fmt(t)}`;$('play').textContent=clk.sp?'Pause':'Run the day';$('daybtn').textContent=`Go to day ${clk.day===1?2:1}`;$('undo').disabled=!hist.length
+ $('mode').textContent=(clk.sp?'1 second is 1 minute. ':'')+(clk.sp&&runner&&(v==='both'||v==='mentor')?`You run Room ${ui.room}, the others run themselves. `:'')+(db?'Live on all your devices.':'Saved on this device.')
+ $('duo').hidden=v==='lead';$('lead').hidden=v!=='lead';$('mentor').hidden=v==='student';$('student').hidden=v==='mentor';$('duo').className=v==='both'?'two':'one'
+ if(v==='lead')lead(L);else{if(v!=='student')mentor(L);if(v!=='mentor')student(L)}
+ if(dl)dialog(L)}
+// ---------- actions
+let armed=0
+const go=v=>{ui.view=v;keepUi();try{history.replaceState(null,'','#'+v)}catch{}draw()}
+const A={view:d=>go(d.v),over:()=>act(()=>over(ui.room)),alert:()=>act(()=>alertNext(ui.room)),call:()=>act(()=>call(ui.room)),start:()=>act(()=>start(ui.room)),noshow:()=>act(()=>noshow(ui.room)),
+ later:()=>act(()=>finish(ui.room)),late:d=>{ui.lateId=d.id},
+ score:d=>{(ui.draft[d.id]??={})[d.k]=+d.x},
+ save:d=>{const f=ui.draft[d.id]||{};if(!f.c||!f.k||!f.f||!f.out)return say('Give all three scores and a result first.');const fb={c:f.c,k:f.k,f:f.f,out:f.out,good:(f.good||'').trim(),better:(f.better||'').trim()},s=S(d.id);act(()=>s.st==='done'?patch(d.id,{fb}):finish(s.r,fb));delete ui.draft[d.id];ui.lateId=null;say('Feedback saved.')},
+ here:d=>act(()=>patch(d.id,{out:true})),star:d=>{(ui.sdraft[d.id]??={}).stars=+d.x},
+ srate:d=>{const f=ui.sdraft[d.id];if(!f?.stars)return say('Pick a rating from 1 to 5 first.');act(()=>patch(d.id,{sfb:{stars:f.stars,text:(f.text||'').trim()}}));delete ui.sdraft[d.id];say('Thank you. Sent to the leads.')},
+ sound:()=>{sndCtx??=new (window.AudioContext||window.webkitAudioContext)();sndCtx.resume();ui.sound=true;beep()},
+ room:d=>open({r:+d.r}),stu:d=>open({id:d.id}),close:()=>$('dlg').close(),up:d=>act(()=>shift(d.id,-1)),dn:d=>act(()=>shift(d.id,1)),
+ back:d=>{act(()=>toEnd(d.id,S(d.id).r));say(S(d.id).n+' is back in the queue.')},move:d=>{act(()=>toEnd(d.id,+d.r));say(`${S(d.id).n} moved to Room ${d.r}.`)},
+ note:d=>{act(()=>patch(d.id,{note:$('lnote').value.trim()}));say('Note saved.')},
+ gomentor:d=>{ui.room=+d.r;$('dlg').close();go('mentor')},gostu:d=>{ui.sid=d.id;$('dlg').close();go('student')},
+ play:()=>{if(clk.sp){setClk({v:now(),sp:0});runner=false}else{if(now()>=1200)return say('The day is over. Go to the other day or start again.');runner=true;setClk({v:now(),t:Date.now(),sp:1})}},
+ skip:()=>setClk({v:Math.min(1200,now()+10),t:Date.now()}),day:()=>{runner=false;hist=[];setClk(clk.day===1?{day:2,v:OPEN,sp:0}:{day:1,v:Math.max(V0,...all().filter(s=>s.day===1).flatMap(s=>[s.tDone,s.tOver,s.tStart,s.tCalled,s.tReady].map(x=>x||0))),sp:0})},
+ undo:()=>{const g=hist.pop();if(g)for(const [id,o] of g){if(o){ov[id]=o;push('queue/'+id,o)}else{delete ov[id];push('queue/'+id,null)}}},
+ reset:()=>{if(Date.now()-armed>4000){armed=Date.now();$('reset').textContent='Tap again to clear';setTimeout(()=>$('reset').textContent='Start again',4000);return}armed=0;$('reset').textContent='Start again';for(const id in ov)push('queue/'+id,null);for(const r in rooms)push('panels/'+r,null);ov={};rooms={};hist=[];runner=false;ui.draft={};ui.sdraft={};setClk({v:V0,t:0,sp:0,day:1});say('Back to the start of the trial.')},
+ copy:()=>{const c=x=>{x=String(x??'').replace(/[\t\r\n]+/g,' ');return /^[=+@-]/.test(x)?"'"+x:x},R=[['No','Name','Day','Room','Mentors','Status','Started','Ended','Communication','Content','Confidence','Result','Went well','To improve','Student rating','Student comment','Lead note'],...all().map(s=>[s.no,s.n,s.day,s.r,panel(s.r).join(', '),LBL[s.st],s.tStart?fmt(s.tStart):'',s.tOver?fmt(s.tOver):'',s.fb?.c,s.fb?.k,s.fb?.f,s.fb?.out,s.fb?.good,s.fb?.better,s.sfb?.stars,s.sfb?.text,s.note])];navigator.clipboard.writeText(R.map(r=>r.map(c).join('\t')).join('\n')).then(()=>say('Copied. Paste into cell A1 of a Google Sheet.'),()=>say('Your browser blocked copying. Click the page and try again.'))}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset);keepUi();draw()})
+document.addEventListener('input',e=>{const x=e.target,d=x.dataset;if(d.d)(ui.draft[d.id]??={})[d.d]=x.value;else if(x.id==='sText')(ui.sdraft[d.id]??={}).text=x.value;else if(x.id==='fq'){ui.q=x.value;draw()}else return;keepUi()})
+document.addEventListener('change',e=>{const x=e.target,d=x.dataset
+ if(x.id==='pickRoom')ui.room=+x.value;else if(x.id==='pickStu')ui.sid=x.value;else if(x.id==='fr')ui.fr=x.value;else if(x.id==='fs')ui.fs=x.value
+ else if(x.id==='mvRoom'){const r=+x.value;act(()=>toEnd(d.id,r));say(`${S(d.id).n} moved to Room ${r}.`)}
+ else if(d.p){const r=+d.r,i=+d.p,old=panel(r)[i],m=x.value;if(panel(r)[1-i]===m)return x.value=old,say('That mentor is already in this room.');const o=ROOMS.map(([k])=>k).find(k=>k!==r&&panel(k).includes(m)),set=(k,p)=>{rooms['r'+k]={p};push('panels/r'+k,{p})};if(o)set(o,panel(o).map(y=>y===m?old:y));const p=[...panel(r)];p[i]=m;set(r,p);say(o?`${m} and ${old} have swapped rooms.`:`${m} is now in Room ${r}.`)}
+ else return;keepUi();draw()})
+$('dlg').addEventListener('close',()=>{dl=null})
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h)&&h!==ui.view){ui.view=h;draw()}})
+{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))ui.view=h}
+$('fq').value=ui.q
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){ov=o.ov||{};rooms=o.rooms||{};clk={...clk,...o.clk,sp:0}}}catch{}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({ui}));hot?.ready?.(d=>{if(d?.ui){Object.assign(ui,d.ui);draw()}})
+draw();setInterval(()=>{auto();if(clk.sp)draw()},1000)
+;(async()=>{const d=await window.claude?.use?.('db');if(!d)return
+ const keepDocs=(sn,pre,old)=>{const o={};sn.docs.forEach(x=>{o[x.id]=busy[pre+x.id]?old[x.id]:x.data()});for(const k in old)if(busy[pre+k]&&!(k in o))o[k]=old[k];return o}
+ let first=true;const off=()=>say('The shared trial is not available, so this device works alone.')
+ const live=()=>{if(first){first=false;ov={};rooms={};hist=[];clk={v:V0,t:0,sp:0,day:1};db=d}}
+ d.collection('queue').onSnapshot(s=>{if(solo)return;live();ov=keepDocs(s,'queue/',ov);for(const k in ov)if(!ov[k]||!base[k])delete ov[k];draw()},off)
+ d.collection('panels').onSnapshot(s=>{if(solo)return;live();rooms=keepDocs(s,'panels/',rooms);draw()},off)
+ d.doc('meta/clock').onSnapshot(s=>{if(solo)return;live();if(!busy['meta/clock']){clk=s.exists?{...s.data()}:{v:V0,t:0,sp:0,day:1};if(!clk.sp)runner=false}draw()},off)})()
+}
+</script></body></html>
